@@ -1,0 +1,230 @@
+{
+  "dataset": {
+    "input_rows": 9543,
+    "usable_rows": 9519,
+    "text_column": "text",
+    "label_column": "label",
+    "numeric_label_map": "twitter-financial-news",
+    "missing_text_rows": 0,
+    "empty_after_cleaning_rows": 1,
+    "empty_text_source_rows": [
+      3953
+    ],
+    "missing_label_rows": 0,
+    "invalid_label_rows": 1,
+    "invalid_label_counts": {
+      "0A": 1
+    },
+    "invalid_source_rows": [
+      9
+    ],
+    "normalized_duplicate_groups": 20,
+    "same_label_duplicate_rows_collapsed": 20,
+    "conflicting_duplicate_groups": 1,
+    "conflicting_duplicate_rows_quarantined": 2,
+    "conflicting_source_rows": [
+      799,
+      1393
+    ],
+    "class_counts": {
+      "Negative": 1439,
+      "Neutral": 6158,
+      "Positive": 1922
+    }
+  },
+  "split": {
+    "train_rows": 7615,
+    "test_rows": 1904,
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified": true
+  },
+  "label_mapping": {
+    "name": "twitter-financial-news",
+    "source_to_project": {
+      "0": 0,
+      "1": 2,
+      "2": 1
+    },
+    "project_id_to_sentiment": {
+      "0": "Negative",
+      "1": "Neutral",
+      "2": "Positive"
+    }
+  },
+  "random_state": 42,
+  "model_configuration": {
+    "tfidf": {
+      "max_features": 5000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.9,
+      "stop_words": "english"
+    },
+    "LogisticRegression": {
+      "penalty": "l2",
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "random_state": 42,
+      "scikit_learn_regularization_parameters": {
+        "alpha": 1.0,
+        "l1_ratio": 0.0
+      }
+    },
+    "XGBoost": {
+      "objective": "multi:softprob",
+      "num_class": 3,
+      "eval_metric": "mlogloss",
+      "reg_lambda": 1.0,
+      "reg_alpha": 0.1,
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "cross_validation": {
+      "class": "StratifiedKFold",
+      "n_splits": 5,
+      "shuffle": true,
+      "random_state": 42,
+      "scoring": "f1_macro",
+      "data": "training partition only"
+    }
+  },
+  "preprocessing": {
+    "input_rows": 9543,
+    "usable_rows": 9519,
+    "text_column": "text",
+    "label_column": "label",
+    "numeric_label_map": "twitter-financial-news",
+    "missing_text_rows": 0,
+    "empty_after_cleaning_rows": 1,
+    "empty_text_source_rows": [
+      3953
+    ],
+    "missing_label_rows": 0,
+    "invalid_label_rows": 1,
+    "invalid_label_counts": {
+      "0A": 1
+    },
+    "invalid_source_rows": [
+      9
+    ],
+    "normalized_duplicate_groups": 20,
+    "same_label_duplicate_rows_collapsed": 20,
+    "conflicting_duplicate_groups": 1,
+    "conflicting_duplicate_rows_quarantined": 2,
+    "conflicting_source_rows": [
+      799,
+      1393
+    ]
+  },
+  "previous_model_sha256": {
+    "logisticregression.joblib": "a18ed3d7c5c25f59a2489281edd331f5d27d271f46a9aeb81057a6dc3f98bf8b",
+    "xgboost.joblib": "d62cdeaf3b66e5c517960fcf4bd63e20c93d344566aa362b5b8b1d99077ffe6a"
+  },
+  "models": {
+    "LogisticRegression": {
+      "accuracy": 0.7767857142857143,
+      "precision_macro": 0.7643168226312618,
+      "recall_macro": 0.6095027657527657,
+      "f1_macro": 0.6527920888685483,
+      "f1_micro": 0.7767857142857143,
+      "f1_weighted": 0.7538556781328514,
+      "per_class": {
+        "Negative": {
+          "precision": 0.7591240875912408,
+          "recall": 0.3611111111111111,
+          "f1": 0.4894117647058824,
+          "support": 288
+        },
+        "Neutral": {
+          "precision": 0.7828685258964143,
+          "recall": 0.9569805194805194,
+          "f1": 0.8612125639152666,
+          "support": 1232
+        },
+        "Positive": {
+          "precision": 0.7509578544061303,
+          "recall": 0.5104166666666666,
+          "f1": 0.6077519379844961,
+          "support": 384
+        }
+      },
+      "confusion_matrix": [
+        [
+          104,
+          157,
+          27
+        ],
+        [
+          15,
+          1179,
+          38
+        ],
+        [
+          18,
+          170,
+          196
+        ]
+      ],
+      "roc_auc_ovr_macro": 0.8843270310124908,
+      "roc_auc_error": null,
+      "cross_validation_f1_macro_mean": 0.6367506861849856,
+      "cross_validation_f1_macro_std": 0.010355030515099579
+    },
+    "XGBoost": {
+      "accuracy": 0.7605042016806722,
+      "precision_macro": 0.7520143973574122,
+      "recall_macro": 0.5711204304954305,
+      "f1_macro": 0.6131801247529998,
+      "f1_micro": 0.7605042016806722,
+      "f1_weighted": 0.7294229350215019,
+      "per_class": {
+        "Negative": {
+          "precision": 0.7456140350877193,
+          "recall": 0.2951388888888889,
+          "f1": 0.4228855721393035,
+          "support": 288
+        },
+        "Neutral": {
+          "precision": 0.7636480411046885,
+          "recall": 0.9650974025974026,
+          "f1": 0.8526353531731804,
+          "support": 1232
+        },
+        "Positive": {
+          "precision": 0.7467811158798283,
+          "recall": 0.453125,
+          "f1": 0.5640194489465153,
+          "support": 384
+        }
+      },
+      "confusion_matrix": [
+        [
+          85,
+          174,
+          29
+        ],
+        [
+          13,
+          1189,
+          30
+        ],
+        [
+          16,
+          194,
+          174
+        ]
+      ],
+      "roc_auc_ovr_macro": 0.8526140128330856,
+      "roc_auc_error": null,
+      "cross_validation_f1_macro_mean": 0.614488666564301,
+      "cross_validation_f1_macro_std": 0.00855403122203294
+    }
+  },
+  "evaluation": {
+    "test_partition_used_for_fit_or_cv": false
+  }
+}

@@ -1,0 +1,120 @@
+Financial News Sentiment Model Evaluation
+==========================================
+
+Unique usable labelled rows: 9519
+Holdout rows: 1904
+Label mapping: twitter-financial-news
+Random state: 42
+
+Model configuration:
+{
+  "tfidf": {
+    "max_features": 5000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.9,
+    "stop_words": "english"
+  },
+  "LogisticRegression": {
+    "penalty": "l2",
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "random_state": 42,
+    "scikit_learn_regularization_parameters": {
+      "alpha": 1.0,
+      "l1_ratio": 0.0
+    }
+  },
+  "XGBoost": {
+    "objective": "multi:softprob",
+    "num_class": 3,
+    "eval_metric": "mlogloss",
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.1,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "cross_validation": {
+    "class": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "scoring": "f1_macro",
+    "data": "training partition only"
+  }
+}
+
+Preprocessing counts:
+{
+  "input_rows": 9543,
+  "usable_rows": 9519,
+  "text_column": "text",
+  "label_column": "label",
+  "numeric_label_map": "twitter-financial-news",
+  "missing_text_rows": 0,
+  "empty_after_cleaning_rows": 1,
+  "empty_text_source_rows": [
+    3953
+  ],
+  "missing_label_rows": 0,
+  "invalid_label_rows": 1,
+  "invalid_label_counts": {
+    "0A": 1
+  },
+  "invalid_source_rows": [
+    9
+  ],
+  "normalized_duplicate_groups": 20,
+  "same_label_duplicate_rows_collapsed": 20,
+  "conflicting_duplicate_groups": 1,
+  "conflicting_duplicate_rows_quarantined": 2,
+  "conflicting_source_rows": [
+    799,
+    1393
+  ]
+}
+
+Previous model SHA-256 values:
+{
+  "logisticregression.joblib": "a18ed3d7c5c25f59a2489281edd331f5d27d271f46a9aeb81057a6dc3f98bf8b",
+  "xgboost.joblib": "d62cdeaf3b66e5c517960fcf4bd63e20c93d344566aa362b5b8b1d99077ffe6a"
+}
+
+LogisticRegression
+------------------
+Accuracy: 0.7768
+Macro precision: 0.7643
+Macro recall: 0.6095
+Macro F1: 0.6528
+Micro F1: 0.7768
+Weighted F1: 0.7539
+ROC-AUC OVR macro: 0.8843
+5-fold CV macro F1: 0.6368 +/- 0.0104
+
+Per-class metrics (test set):
+| Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Negative | 0.7591 | 0.3611 | 0.4894 | 288 |
+| Neutral | 0.7829 | 0.9570 | 0.8612 | 1232 |
+| Positive | 0.7510 | 0.5104 | 0.6078 | 384 |
+
+XGBoost
+-------
+Accuracy: 0.7605
+Macro precision: 0.7520
+Macro recall: 0.5711
+Macro F1: 0.6132
+Micro F1: 0.7605
+Weighted F1: 0.7294
+ROC-AUC OVR macro: 0.8526
+5-fold CV macro F1: 0.6145 +/- 0.0086
+
+Per-class metrics (test set):
+| Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Negative | 0.7456 | 0.2951 | 0.4229 | 288 |
+| Neutral | 0.7636 | 0.9651 | 0.8526 | 1232 |
+| Positive | 0.7468 | 0.4531 | 0.5640 | 384 |

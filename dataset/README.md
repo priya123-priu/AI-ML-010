@@ -1,0 +1,5 @@
+# Dataset
+
+`financial_news.csv` is the training CSV from the MIT-licensed [Twitter Financial News Sentiment dataset](https://huggingface.co/datasets/zeroshot/twitter-financial-news-sentiment). The downloaded file parses to 9,543 records; current preprocessing retains 9,519 records after invalid-label exclusion and same-label duplicate collapsing, with conflicting-label duplicate groups quarantined. These are genuine labeled financial-market posts, not conventional news headlines. The upstream IDs are 0=Bearish, 1=Bullish, 2=Neutral; training enforces the `twitter-financial-news` mapping to Negative=0, Positive=2, Neutral=1.
+
+The source file is downloaded as published; it is not expanded, synthesized, or relabeled in place. For another dataset whose numeric IDs already follow Negative=0, Neutral=1, Positive=2, train with `--numeric-label-map canonical`. The preprocessing pipeline also accepts textual sentiment labels and requires 5,000 unique usable examples. Run `python -m src.preprocess_dataset` to create the invalid-label, conflicting-duplicate, and preprocessing verification reports without training.

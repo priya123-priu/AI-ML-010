@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Financial News Sentiment Evaluation</title>
+<style>body{font:16px Arial;max-width:1000px;margin:3rem auto;color:#20303a}
+table{border-collapse:collapse;width:100%}td,th{padding:.75rem;border:1px solid #d5dee2;text-align:left}
+th{background:#edf4f5}img{max-width:100%;margin:1rem 0}</style>
+<h1>Financial News Sentiment Evaluation</h1>
+<p>Measured on 9,519 unique labelled headlines; holdout size 1,904.</p>
+<table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision (macro)</th>
+<th>Recall (macro)</th><th>F1 (macro)</th><th>F1 (weighted)</th><th>ROC-AUC OVR</th>
+</tr></thead><tbody><tr><th>LogisticRegression</th><td>0.7768</td><td>0.7643</td><td>0.6095</td><td>0.6528</td><td>0.7539</td><td>0.8843</td></tr><tr><th>XGBoost</th><td>0.7605</td><td>0.7520</td><td>0.5711</td><td>0.6132</td><td>0.7294</td><td>0.8526</td></tr></tbody></table>
+<h2>Model comparison</h2><img src="model_comparison.png" alt="Measured model comparison">
+<h2>Confusion matrices</h2><img src="logisticregression_confusion_matrix.png">
+<img src="xgboost_confusion_matrix.png"><h2>Top Logistic Regression features</h2>
+<img src="top_20_features.png"></html>

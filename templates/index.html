@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarketLens | Financial Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">M</span><span>MarketLens</span></a>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="active" href="#overview"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <a href="#predict"><span class="nav-icon">⌁</span><span>Predictions</span></a>
+      <a href="#analytics"><span class="nav-icon">◫</span><span>Analytics</span></a>
+      <a href="#history"><span class="nav-icon">◷</span><span>History</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="system-status"><span></span>Models online</div>
+      <small>AI-ML-010</small>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <div>
+        <span class="topbar-kicker">Financial Intelligence</span>
+        <h1>Sentiment Command Center</h1>
+      </div>
+      <div class="topbar-actions">
+        <a class="topbar-button" href="{{ url_for('report', filename='evaluation.txt') }}">Export report</a>
+        <div class="model-indicator"><span></span>{{ models|length }} models</div>
+      </div>
+    </header>
+
+    <main class="dashboard" id="overview">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert {{ 'alert-danger' if category == 'error' else 'alert-info' }} dashboard-alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {% if not models %}
+        <div class="alert alert-warning dashboard-alert">No trained model is available. Add a labelled CSV with at least 5,000 unique headlines to <code>dataset/</code>, then run <code>python -m src.train</code>.</div>
+      {% endif %}
+
+      <section class="stat-grid" aria-label="Prediction statistics">
+        <article class="stat-card stat-purple">
+          <div class="stat-icon">↗</div>
+          <div><span>Total Predictions</span><strong>{{ dashboard.total_predictions }}</strong></div>
+          <div class="stat-spark"></div>
+        </article>
+        <article class="stat-card stat-teal">
+          <div class="stat-icon">＋</div>
+          <div><span>Positive Sentiment</span><strong>{{ dashboard.sentiment_counts.Positive }}</strong></div>
+        </article>
+        <article class="stat-card stat-coral">
+          <div class="stat-icon">−</div>
+          <div><span>Negative Sentiment</span><strong>{{ dashboard.sentiment_counts.Negative }}</strong></div>
+        </article>
+        <article class="stat-card stat-blue">
+          <div class="stat-icon">•</div>
+          <div><span>Neutral Sentiment</span><strong>{{ dashboard.sentiment_counts.Neutral }}</strong></div>
+        </article>
+      </section>
+
+      <section class="chart-grid" id="analytics">
+        <article class="panel chart-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Live distribution</span><h2>Sentiment Distribution</h2></div><span class="live-pill"><i></i>Real data</span></div>
+          <div class="doughnut-wrap"><canvas id="sentimentChart"></canvas><div class="doughnut-center"><strong id="doughnutTotal">{{ dashboard.total_predictions }}</strong><span>records</span></div></div>
+        </article>
+
+        <article class="panel chart-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Measured scores</span><h2>Model Comparison</h2></div><span class="panel-tag">Holdout</span></div>
+          <div class="chart-wrap"><canvas id="modelChart"></canvas></div>
+        </article>
+
+        <article class="panel chart-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Classification detail</span><h2>Confusion Matrix</h2></div>
+            <select id="confusionModel" class="compact-select" aria-label="Select model">
+              {% for name in dashboard.confusion_matrices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="heatmap-wrap">
+            <table class="heatmap" id="confusionHeatmap"><tbody></tbody></table>
+          </div>
+        </article>
+
+        <article class="panel chart-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Prediction activity</span><h2>Prediction Trends</h2></div><span class="panel-tag">By UTC date</span></div>
+          <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        </article>
+      </section>
+
+      <section class="prediction-grid" id="predict">
+        <article class="panel prediction-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Instant analysis</span><h2>Single Headline</h2></div><span class="ai-badge">AI</span></div>
+          <form method="post" enctype="multipart/form-data">
+            <label class="form-label" for="headline">Financial news headline</label>
+            <textarea class="form-control headline-input" rows="4" id="headline" name="headline" placeholder="Example: Company reports strong quarterly earnings and raises guidance..."></textarea>
+            <div class="prediction-controls">
+              <div class="model-select-wrap"><label class="form-label" for="model">Model</label><select class="form-select" id="model" name="model" required>{% for model in models %}<option value="{{ model }}">{{ model }}</option>{% endfor %}</select></div>
+              <button class="analyze-button" type="submit" {% if not models %}disabled{% endif %}>Analyze sentiment <span>→</span></button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel upload-card">
+          <div class="panel-heading"><div><span class="panel-kicker">Bulk analysis</span><h2>CSV Batch Upload</h2></div></div>
+          <form method="post" enctype="multipart/form-data">
+            <label class="upload-zone" for="file">
+              <input id="file" name="file" type="file" accept=".csv,text/csv">
+              <span class="upload-icon">⇧</span>
+              <strong>Drop or choose a CSV</strong>
+              <small>Maximum 5 MB · 10,000 rows</small>
+            </label>
+            <input type="hidden" name="model" value="{{ models[0] if models else '' }}">
+            <button class="batch-button" type="submit" {% if not models %}disabled{% endif %}>Run batch prediction</button>
+          </form>
+        </article>
+      </section>
+
+      {% if predictions is not none %}
+      <section class="panel results-card">
+        <div class="panel-heading"><div><span class="panel-kicker">Latest output</span><h2>Prediction Results <b>{{ predictions|length }}</b></h2></div>
+          {% if export_id %}<a class="download-button" href="{{ url_for('download_predictions', id=export_id) }}">↓ Download CSV</a>{% endif %}
+        </div>
+        <div class="table-responsive"><table class="table data-table">
+          <thead><tr><th>Headline</th><th>Sentiment</th><th>Confidence</th><th>Probabilities</th><th>Key terms</th></tr></thead>
+          <tbody>{% for row in predictions.to_dict('records') %}
+            <tr><td class="headline-cell">{{ row.headline }}</td>
+            <td><span class="sentiment sentiment-{{ row.sentiment|lower }}">{{ row.sentiment }}</span></td>
+            <td><div class="confidence"><span><i style="width: {{ '%.0f'|format(row.confidence * 100) }}%"></i></span><strong>{{ "%.1f"|format(row.confidence * 100) }}%</strong></div></td>
+            <td class="probabilities">N {{ "%.0f"|format(row.negative_probability * 100) }}% · U {{ "%.0f"|format(row.neutral_probability * 100) }}% · P {{ "%.0f"|format(row.positive_probability * 100) }}%</td>
+            <td>{% for item in explanations.get(row.headline, []) %}<span class="term">{{ item.term }}</span>{% else %}<span class="muted">—</span>{% endfor %}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      </section>
+      {% endif %}
+
+      <section class="panel history-card" id="history">
+        <div class="panel-heading"><div><span class="panel-kicker">Audit trail</span><h2>Recent Prediction History</h2></div><span class="panel-tag">Last 10</span></div>
+        {% if history %}
+        <div class="table-responsive"><table class="table data-table history-table">
+          <thead><tr><th>Timestamp UTC</th><th>Model</th><th>Sentiment</th><th>Headline</th></tr></thead>
+          <tbody>{% for item in history %}<tr><td class="timestamp">{{ item.timestamp_utc }}</td><td>{{ item.model }}</td><td><span class="sentiment sentiment-{{ item.sentiment|lower }}">{{ item.sentiment }}</span></td><td>{{ item.headline }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty-history">No predictions have been recorded yet.</div>{% endif %}
+      </section>
+
+      <footer class="dashboard-footer"><span>MarketLens Analytics</span><span>Model estimates are not investment advice.</span></footer>
+    </main>
+  </div>
+
+  <script>window.dashboardData = {{ dashboard|tojson }};</script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
